@@ -1,3 +1,6 @@
+# DEFENSA: engancha eventos del dominio con la creación de avisos.
+# Flujo: post_save de Assignment, SessionNote y GameResult llama al evento correspondiente.
+# Clave: safely captura errores; una notificación rota nunca rompe la acción principal.
 """Events with many entry points (Django Admin, panel, API) are caught when
 the row is created. A notification problem never breaks the action itself."""
 

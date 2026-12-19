@@ -1,3 +1,6 @@
+# DEFENSA: contrato de datos de la bandeja y de los dispositivos.
+# Flujo: expone id, tipo, título, cuerpo, ruta, fecha y leído; valida token y plataforma.
+# Clave: no expone datos internos ni credenciales de Firebase.
 from rest_framework import serializers
 
 from .models import Notification, PushDevice

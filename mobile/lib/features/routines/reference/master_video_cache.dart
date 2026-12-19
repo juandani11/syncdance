@@ -1,3 +1,6 @@
+// DEFENSA: caché del video maestro que se reproduce junto a la práctica.
+// Flujo: permite hasta 200 MB por video y 512 MB de caché; verifica sourceHash al leer.
+// Clave: si el hash no coincide, borra el archivo; la referencia sigue disponible aunque el video falle.
 import 'dart:io';
 
 import '../../../core/storage/file_hash.dart';

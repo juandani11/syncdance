@@ -62,7 +62,9 @@ livianos hay que elegir uno (arm64-v8a cubre casi todos los teléfonos de los
 
 ## Servidor en un VPS (Azure, AWS u otro)
 
-La app necesita un nombre con certificado HTTPS. Caddy lo obtiene solo
+La guía completa para obtener el dominio, los secretos, Firebase, el correo y
+las copias externas está en `ops/GUIA_DESPLIEGUE.md`. Resumen: la app necesita
+un nombre con certificado HTTPS. Caddy lo obtiene solo
 (`ops/README.md`) si el nombre apunta al VPS y los puertos 80 y 443 están
 abiertos en el firewall del proveedor (grupo de seguridad en AWS, NSG en
 Azure). Sirve un dominio propio o el nombre que da el proveedor: en Azure,

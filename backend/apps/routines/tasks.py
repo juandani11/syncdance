@@ -1,3 +1,6 @@
+# DEFENSA: tareas Celery que convierten un video maestro en una referencia lista.
+# Flujo: valida el archivo, genera referencia, video ligero y miniatura; avisa al instructor.
+# Clave: es procesamiento asíncrono del servidor, no comparación en vivo del alumno.
 import hashlib
 import logging
 from pathlib import Path

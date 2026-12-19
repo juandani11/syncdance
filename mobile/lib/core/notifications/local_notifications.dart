@@ -1,3 +1,6 @@
+// DEFENSA: avisos locales que funcionan sin Firebase.
+// Flujo: programa recordatorios y el aviso de prácticas sin enviar; usa zona horaria y se reprograma tras reiniciar.
+// Clave: es el plan B cuando no hay push o no hay credenciales FCM.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

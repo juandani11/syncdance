@@ -1,3 +1,6 @@
+// DEFENSA: modelo local-session-v3 que se guarda en el teléfono.
+// Flujo: incluye UUID, rutina, metadatos de referencia, fechas, resumen, juego y calibración.
+// Clave: serializa y valida el archivo; es la unidad que luego viaja a la API.
 import 'dart:math';
 
 import '../../routines/reference/motion_reference.dart';

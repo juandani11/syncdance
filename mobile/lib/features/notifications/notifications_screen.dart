@@ -1,3 +1,6 @@
+// DEFENSA: bandeja de avisos dentro de la app.
+// Flujo: lista notificaciones, marca leídas y abre la ruta asociada al tocar.
+// Clave: funciona aunque FCM no esté configurado; la campana muestra lo que el servidor guardó.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

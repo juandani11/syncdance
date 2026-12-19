@@ -1,3 +1,6 @@
+// DEFENSA: interfaz del modo juego.
+// Flujo: recibe la referencia, calibra, hace countdown de 3 s, reproduce el video y muestra puntos, combo y estrellas.
+// Clave: durante playing manda el reloj del video; al final ofrece hasta 3 movimientos débiles para practicar.
 import 'dart:async';
 import 'dart:io';
 

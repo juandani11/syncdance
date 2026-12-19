@@ -1,3 +1,6 @@
+// DEFENSA: adaptador real de Google ML Kit para detectar 33 puntos en el teléfono.
+// Flujo: recibe CameraFrame, limita a una inferencia a la vez y descarta si pasan menos de 83 ms (~12/s).
+// Clave: modelo base en modo stream, una persona prominente, sin nube ni API key; produce PoseFrame.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

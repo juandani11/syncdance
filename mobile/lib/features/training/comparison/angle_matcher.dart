@@ -1,3 +1,6 @@
+// DEFENSA: implementa la ventana temporal y el puntaje angular de la comparación.
+// Flujo: recorre la referencia dentro de ±200 ms y calcula 100 * (1 - error/90).
+// Clave: windowMs es la constante que impide comparar muestras de otro momento.
 import '../../routines/reference/motion_reference.dart';
 import '../playback/reference_timeline.dart';
 import '../pose/body_features.dart';

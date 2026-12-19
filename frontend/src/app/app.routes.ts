@@ -16,6 +16,12 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/privacy.page').then((m) => m.PrivacyPage),
   },
   {
+    path: 'defensa',
+    title: 'Modo defensa | SyncDance',
+    loadComponent: () =>
+      import('./features/defense/defense-game.page').then((m) => m.DefenseGamePage),
+  },
+  {
     path: 'terminos',
     title: 'Términos de uso | SyncDance',
     loadComponent: () => import('./features/legal/terms.page').then((m) => m.TermsPage),

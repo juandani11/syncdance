@@ -47,3 +47,22 @@ Un fallo al crear un aviso nunca rompe la acción que lo provocó (`signals.safe
 
 Sin ese archivo no se envía nada y todo lo demás funciona. Los tokens que FCM
 declara inexistentes se borran solos.
+
+## Reintentos y telemetría
+
+- Errores transitorios de FCM (red, cuota, servicio no disponible) se reintentan
+  solo para los tokens afectados con una espera corta dentro de `fcm.send`; el
+  aviso sigue `pushed_at=None` si no se entregó.
+- `send_notifications` reintenta con backoff de Celery (5 intentos) y
+  `retry_unsent_notifications` (Celery Beat cada 5 minutos) recoge avisos
+  recientes con `pushed_at=None` y algún teléfono registrado (ventana de 24 h,
+  lotes de 200).
+- Logs útiles: `push skipped: FIREBASE_CREDENTIALS not configured`,
+  `push retry after transient FCM error`, `push sent`,
+  `push not delivered yet`, `push partial transient failures`,
+  `stale push tokens removed` y `push retry batch`.
+- Si al menos un teléfono recibió el aviso, se marca `pushed_at` para no
+  duplicarlo en otro dispositivo; solo se reintenta la tarea cuando no llegó a
+  ningún teléfono.
+- Sin credenciales de FCM, la tarea periódica termina sin recorrer la base y la
+  bandeja sigue siendo la fuente de verdad.

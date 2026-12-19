@@ -1,3 +1,6 @@
+// DEFENSA: normaliza la pose y extrae las características que se comparan.
+// Flujo: usa el centro de caderas, la distancia cadera-hombro y 6 ángulos 2D; descarta puntos con confianza <0.5.
+// Clave: si falta una articulación el ángulo es null, nunca cero; la posición se expresa en torsos.
 import 'dart:math' as math;
 
 import 'pose_frame.dart';

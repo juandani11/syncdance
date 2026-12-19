@@ -1,3 +1,6 @@
+// DEFENSA: sobre que acompaña cada imagen desde la cámara hasta ML Kit.
+// Flujo: imagen, descripción de cámara, orientación, timestamp monotónico y generación.
+// Clave: la generación permite ignorar frames de una sesión anterior; no contiene datos persistentes.
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 

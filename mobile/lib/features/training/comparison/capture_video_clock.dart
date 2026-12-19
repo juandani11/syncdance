@@ -1,3 +1,6 @@
+// DEFENSA: empareja el reloj de la cámara con la posición del video maestro.
+// Flujo: recibe posición del reproductor y timestamp del frame; invalida pausa, salto, buffering o cambio de generación.
+// Clave: un resultado con más de 250 ms se retira para no mostrar un puntaje viejo.
 /// Binds camera timestamps to the last reported video position at capture time.
 /// Retains only small records, never camera buffers. All times are monotonic ms.
 class CaptureVideoClock {

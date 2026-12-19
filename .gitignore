@@ -84,3 +84,6 @@ SYNCDANCE_BASE.md
 
 # Firebase service-account keys (push notifications)
 backend/secrets/
+
+# Local Docker Compose overrides (not for production/commit)
+/docker-compose.override.yml

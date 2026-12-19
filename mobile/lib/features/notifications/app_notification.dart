@@ -1,3 +1,6 @@
+// DEFENSA: modelo de una notificación en el cliente.
+// Flujo: mapea id, tipo, título, cuerpo, ruta, fecha y estado leído desde la API.
+// Clave: desacopla la UI del JSON del backend y conserva la ruta de navegación.
 import '../routines/reference/motion_reference.dart' show object, positiveInt;
 
 /// Screens a notification may open. Anything else in a message (an older or

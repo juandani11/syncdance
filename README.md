@@ -106,8 +106,9 @@ de la app) y borrar la cuenta (`/cuenta/borrar` y **Mi cuenta** en la app). En
 desarrollo el correo con el enlace se imprime en el log de `celery`.
 
 **Producción:** `docker-compose.prod.yml` con HTTPS (Caddy), gunicorn y copias
-de seguridad diarias. Guía de despliegue, copias y restauración en
-[ops/README.md](ops/README.md).
+de seguridad diarias. Para obtener y completar todos los datos y credenciales
+del despliegue, ver la [guía de despliegue](ops/GUIA_DESPLIEGUE.md); para la
+operación diaria, copias y restauración, [ops/README.md](ops/README.md).
 
 Para trabajar sin Docker: Python 3.12, PostgreSQL y Redis. Crear el entorno con
 `python -m venv backend/.venv`, instalar `backend/requirements.txt` y definir las

@@ -1,3 +1,6 @@
+// DEFENSA: reglas geométricas que convierten errores en avisos entendibles.
+// Flujo: evalúa codos, rodillas, altura de muñeca y otras métricas; devuelve código, mensaje y articulaciones a resaltar.
+// Clave: es lógica pura y testeable, separada de la UI y del motor de pose.
 import 'dart:math' as math;
 
 import '../comparison/pose_matcher.dart';

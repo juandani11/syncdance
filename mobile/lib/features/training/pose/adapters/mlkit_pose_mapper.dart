@@ -1,3 +1,6 @@
+// DEFENSA: traduce el buffer de cámara y los landmarks de ML Kit a la pose canónica de la app.
+// Flujo: exige NV21 de un plano, corrige stride, calcula rotación sensor-dispositivo y normaliza coordenadas.
+// Clave: conserva nombres anatómicos izquierda/derecha y limita la confianza a [0,1]; el espejo solo es visual.
 import 'package:camera/camera.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_pose_detection/google_mlkit_pose_detection.dart'

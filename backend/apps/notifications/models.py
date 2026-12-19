@@ -1,3 +1,6 @@
+# DEFENSA: modelos de la bandeja y de los teléfonos que reciben push.
+# Flujo: Notification guarda aviso, ruta, leído y enviado; PushDevice guarda el token FCM.
+# Clave: la bandeja es la fuente de verdad y dedupe_key evita avisar dos veces del mismo evento.
 from django.conf import settings
 from django.db import models
 from django.db.models import Q

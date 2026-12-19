@@ -1,3 +1,6 @@
+# DEFENSA: pruebas del módulo de notificaciones.
+# Flujo: prueba bandeja, deduplicación, tokens, push simulado y borrado de tokens inválidos.
+# Clave: es la evidencia automática de que un fallo de FCM no pierde el aviso.
 from datetime import timedelta
 
 import pytest
@@ -252,3 +255,199 @@ def test_signal_receivers_pass_the_debug_check():
 
     for receiver in (signals.assignment_created, signals.session_note_created, signals.game_saved):
         assert func_accepts_kwargs(receiver)
+
+
+class _SendResult:
+    def __init__(self, success, exception=None):
+        self.success = success
+        self.exception = exception
+
+
+class _BatchResponse:
+    def __init__(self, responses):
+        self.responses = responses
+
+
+def test_fcm_send_retries_only_transient_tokens_and_reports_stale(monkeypatch):
+    from firebase_admin import exceptions, messaging
+
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    calls = []
+    first = _BatchResponse(
+        [
+            _SendResult(False, exceptions.UnavailableError("down")),
+            _SendResult(True),
+            _SendResult(False, messaging.UnregisteredError("gone")),
+        ]
+    )
+    second = _BatchResponse([_SendResult(True)])
+
+    def fake_chunk(tokens, *, title, body, data):
+        calls.append(list(tokens))
+        return first if len(calls) == 1 else second
+
+    monkeypatch.setattr(fcm, "_send_chunk", fake_chunk)
+    monkeypatch.setattr(fcm.time, "sleep", lambda seconds: calls.append(("sleep", seconds)))
+    result = fcm.send(["a", "b", "stale"], title="t", body="b", data={})
+    assert result == PushResult(sent=2, stale_tokens=("stale",))
+    assert calls[0] == ["a", "b", "stale"]
+    assert calls[1] == ("sleep", fcm.RETRY_DELAYS[0])
+    assert calls[2] == ["a"]
+
+
+def test_fcm_send_retries_a_transient_call_error_then_succeeds(monkeypatch):
+    from firebase_admin import exceptions
+
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    attempts = []
+    sleeps = []
+
+    def flaky(tokens, *, title, body, data):
+        attempts.append(list(tokens))
+        if len(attempts) == 1:
+            raise exceptions.UnavailableError("down")
+        return _BatchResponse([_SendResult(True) for _ in tokens])
+
+    monkeypatch.setattr(fcm, "_send_chunk", flaky)
+    monkeypatch.setattr(fcm.time, "sleep", sleeps.append)
+    assert fcm.send(["a"], title="t", body="b", data={}) == PushResult(1)
+    assert attempts == [["a"], ["a"]]
+    assert sleeps == [fcm.RETRY_DELAYS[0]]
+
+
+def test_fcm_send_stops_after_bounded_retries(monkeypatch):
+    from firebase_admin import exceptions
+
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    attempts = []
+
+    def always_down(tokens, *, title, body, data):
+        attempts.append(list(tokens))
+        raise exceptions.UnavailableError("down")
+
+    monkeypatch.setattr(fcm, "_send_chunk", always_down)
+    monkeypatch.setattr(fcm.time, "sleep", lambda _: None)
+    result = fcm.send(["a", "b"], title="t", body="b", data={})
+    assert result == PushResult(sent=0, stale_tokens=(), transient_tokens=2)
+    assert len(attempts) == 1 + len(fcm.RETRY_DELAYS)
+
+
+def test_fcm_credentials_rejection_does_not_delete_tokens(monkeypatch):
+    from firebase_admin import exceptions
+
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    response = _BatchResponse(
+        [
+            _SendResult(False, exceptions.PermissionDeniedError("bad key")),
+            _SendResult(True),
+        ]
+    )
+    monkeypatch.setattr(fcm, "_send_chunk", lambda *args, **kwargs: response)
+    result = fcm.send(["a", "b"], title="t", body="b", data={})
+    assert result == PushResult(sent=1, stale_tokens=(), failed_tokens=1)
+
+
+def test_task_push_marks_sent_and_deletes_stale_tokens_from_real_fcm_logic(world, monkeypatch):
+    from firebase_admin import messaging
+
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    PushDevice.objects.create(user=world["ana"], token="live")
+    PushDevice.objects.create(user=world["ana"], token="dead")
+    note = Notification.objects.create(
+        user=world["ana"],
+        kind=Notification.Kind.SESSION_NOTE,
+        title="Aviso",
+        body="Cuerpo",
+        route="/home",
+    )
+    monkeypatch.setattr(
+        fcm,
+        "_send_chunk",
+        lambda tokens, **kwargs: _BatchResponse(
+            [
+                _SendResult(False, messaging.UnregisteredError("gone"))
+                if token == "dead"
+                else _SendResult(True)
+                for token in tokens
+            ]
+        ),
+    )
+    tasks.send_notifications([note.pk])
+    note.refresh_from_db()
+    assert note.pushed_at is not None
+    assert list(PushDevice.objects.values_list("token", flat=True)) == ["live"]
+
+
+def test_unpushed_notification_stays_for_celery_retry(world, monkeypatch):
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    PushDevice.objects.create(user=world["ana"], token="ana-phone")
+    note = Notification.objects.create(
+        user=world["ana"],
+        kind=Notification.Kind.SESSION_NOTE,
+        title="Aviso",
+        body="Cuerpo",
+    )
+    monkeypatch.setattr(
+        fcm, "send", lambda tokens, **kwargs: PushResult(0, (), transient_tokens=len(tokens))
+    )
+    pushed, transient = tasks._push([note])
+    assert (pushed, transient) == (0, 1)
+    note.refresh_from_db()
+    assert note.pushed_at is None
+    with pytest.raises(fcm.TransientPushError):
+        tasks.send_notifications([note.pk])
+
+
+def test_partial_delivery_marks_pushed_without_retrying_the_whole_notification(world, monkeypatch):
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    PushDevice.objects.create(user=world["ana"], token="phone-1")
+    PushDevice.objects.create(user=world["ana"], token="phone-2")
+    note = Notification.objects.create(
+        user=world["ana"], kind=Notification.Kind.SESSION_NOTE, title="Aviso", body="Cuerpo"
+    )
+    monkeypatch.setattr(
+        fcm, "send", lambda tokens, **kwargs: PushResult(1, (), transient_tokens=1)
+    )
+    pushed, transient = tasks._push([note])
+    assert (pushed, transient) == (1, 0)
+    note.refresh_from_db()
+    assert note.pushed_at is not None
+    tasks.send_notifications([note.pk])
+
+
+def test_periodic_retry_pushes_recent_notifications_with_a_phone(world, sent, monkeypatch):
+    monkeypatch.setattr(fcm, "is_configured", lambda: True)
+    PushDevice.objects.create(user=world["ana"], token="ana-phone")
+    recent = Notification.objects.create(
+        user=world["ana"], kind=Notification.Kind.SESSION_NOTE, title="Reciente", body="Cuerpo"
+    )
+    old = Notification.objects.create(
+        user=world["ana"], kind=Notification.Kind.SESSION_NOTE, title="Viejo", body="Cuerpo"
+    )
+    Notification.objects.filter(pk=old.pk).update(
+        created_at=timezone.now() - tasks.PUSH_RETRY_WINDOW - timedelta(minutes=1)
+    )
+    without_phone = Notification.objects.create(
+        user=world["luis"], kind=Notification.Kind.SESSION_NOTE, title="Sin teléfono", body="Cuerpo"
+    )
+    assert tasks.retry_unsent_notifications() == 1
+    recent.refresh_from_db()
+    old.refresh_from_db()
+    without_phone.refresh_from_db()
+    assert recent.pushed_at is not None
+    assert old.pushed_at is None
+    assert without_phone.pushed_at is None
+    assert [message["title"] for message in sent] == ["Reciente"]
+
+
+def test_periodic_retry_skips_everything_without_firebase_credentials(world, monkeypatch):
+    monkeypatch.setattr(fcm, "is_configured", lambda: False)
+    PushDevice.objects.create(user=world["ana"], token="ana-phone")
+    Notification.objects.create(
+        user=world["ana"], kind=Notification.Kind.SESSION_NOTE, title="Aviso", body="Cuerpo"
+    )
+    def fail_send(*args, **kwargs):
+        pytest.fail("FCM must not be called without credentials")
+
+    monkeypatch.setattr(fcm, "send", fail_send)
+    assert tasks.retry_unsent_notifications() == 0

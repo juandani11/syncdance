@@ -22,6 +22,9 @@ x-backend: &backend
     CELERY_RESULT_BACKEND: redis://redis:6379/1
   volumes:
     - media:/app/media
+    # Firebase service-account key: kept out of the image and mounted read-only.
+    # Create backend/secrets/ on the host before the first start.
+    - ./backend/secrets:/app/secrets:ro
   depends_on:
     postgres:
       condition: service_healthy

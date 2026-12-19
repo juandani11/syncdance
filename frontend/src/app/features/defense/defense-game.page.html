@@ -1,0 +1,1076 @@
+<header class="top">
+  <div class="wrap top-bar">
+    <a class="wordmark" routerLink="/">SyncDance</a>
+    <a class="back" routerLink="/">Volver a la landing</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Preparación de defensa</p>
+    <h1>Entrena la defensa</h1>
+    <p class="lede">
+      Un juego para memorizar lo que el proyecto realmente hace: IA local, diferencias con el
+      documento oficial, notificaciones push y las respuestas que sostienen la demo.
+    </p>
+    <a class="source" routerLink="/">La app se defiende con el código, no con el documento</a>
+  </section>
+
+  <div class="modes" role="group" aria-label="Modo de juego">
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'quiz'"
+      [attr.aria-pressed]="mode() === 'quiz'"
+      (click)="setMode('quiz')"
+    >
+      <strong>Quiz</strong>
+      <span>Preguntas con explicación</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'cards'"
+      [attr.aria-pressed]="mode() === 'cards'"
+      (click)="setMode('cards')"
+    >
+      <strong>Flashcards</strong>
+      <span>Concepto y respuesta</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'memory'"
+      [attr.aria-pressed]="mode() === 'memory'"
+      (click)="setMode('memory')"
+    >
+      <strong>Memoria</strong>
+      <span>Une término y definición</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'truefalse'"
+      [attr.aria-pressed]="mode() === 'truefalse'"
+      (click)="setMode('truefalse')"
+    >
+      <strong>Verdadero / falso</strong>
+      <span>Decide si la frase es real</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'fill'"
+      [attr.aria-pressed]="mode() === 'fill'"
+      (click)="setMode('fill')"
+    >
+      <strong>Completar</strong>
+      <span>Elige la palabra correcta</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'order'"
+      [attr.aria-pressed]="mode() === 'order'"
+      (click)="setMode('order')"
+    >
+      <strong>Ordenar</strong>
+      <span>Reconstruye el flujo</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'doc'"
+      [attr.aria-pressed]="mode() === 'doc'"
+      (click)="setMode('doc')"
+    >
+      <strong>Documento</strong>
+      <span>Casos de uso y diagramas</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'read'"
+      [attr.aria-pressed]="mode() === 'read'"
+      (click)="setMode('read')"
+    >
+      <strong>Leer y responder</strong>
+      <span>Párrafo o flujo y luego preguntas</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'tech'"
+      [attr.aria-pressed]="mode() === 'tech'"
+      (click)="setMode('tech')"
+    >
+      <strong>Tecnologías</strong>
+      <span>Qué hace cada pieza y dónde vive</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'hangman'"
+      [attr.aria-pressed]="mode() === 'hangman'"
+      (click)="setMode('hangman')"
+    >
+      <strong>Ahorcado</strong>
+      <span>Adivina el concepto</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'classify'"
+      [attr.aria-pressed]="mode() === 'classify'"
+      (click)="setMode('classify')"
+    >
+      <strong>Categorías</strong>
+      <span>Clasifica la frase</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'match'"
+      [attr.aria-pressed]="mode() === 'match'"
+      (click)="setMode('match')"
+    >
+      <strong>Relacionar</strong>
+      <span>Une término y definición</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'guess'"
+      [attr.aria-pressed]="mode() === 'guess'"
+      (click)="setMode('guess')"
+    >
+      <strong>Adivina</strong>
+      <span>Definición → término</span>
+    </button>
+    <button
+      type="button"
+      class="mode"
+      [class.on]="mode() === 'rush'"
+      [attr.aria-pressed]="mode() === 'rush'"
+      (click)="setMode('rush')"
+    >
+      <strong>Contrarreloj</strong>
+      <span>60 s de preguntas</span>
+    </button>
+  </div>
+
+  @if (mode() !== 'doc' && mode() !== 'tech') {
+    <div class="filters" role="group" aria-label="Filtrar por tema">
+      @for (filter of filters; track filter.id) {
+        <button
+          type="button"
+          class="chip"
+          [class.on]="category() === filter.id"
+          [attr.aria-pressed]="category() === filter.id"
+          (click)="setCategory(filter.id)"
+        >
+          {{ filter.label }}
+        </button>
+      }
+    </div>
+  }
+
+  @if (mode() === 'quiz' || mode() === 'doc') {
+    <section class="panel" aria-live="polite">
+      @if (quizFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ quizCorrect() }} de {{ quizQueue().length }} correctas</h2>
+          <p>
+            Mejor racha: <strong>{{ quizBestStreak() }}</strong
+            >. Falladas: <strong>{{ quizWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startQuiz()">
+              {{ mode() === 'doc' ? 'Repetir documento' : 'Repetir quiz' }}
+            </button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="quizWrong().length === 0"
+              (click)="reviewWrongQuiz()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentQuestion(); as question) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(question.category) }}</span>
+          <span class="counter">{{ quizIndex() + 1 }} / {{ quizQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="quizProgress()"></span>
+        </div>
+        <h2 class="question">{{ question.question }}</h2>
+        <div class="options">
+          @for (option of question.options; track $index) {
+            <button
+              type="button"
+              class="option"
+              [class.is-selected]="quizSelected() === $index"
+              [class.is-correct]="quizSelected() !== null && option === question.answer"
+              [class.is-wrong]="quizSelected() === $index && option !== question.answer"
+              [disabled]="quizSelected() !== null"
+              (click)="chooseQuiz($index)"
+            >
+              <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+              <span>{{ option }}</span>
+            </button>
+          }
+        </div>
+        @if (quizSelected() !== null) {
+          <div class="feedback" [class.ok]="quizCorrectNow()" [class.bad]="!quizCorrectNow()">
+            <strong>{{ quizCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+            <p>{{ question.explanation }}</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextQuiz()">
+              {{ quizLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        } @else {
+          <p class="hint">Elige una respuesta. La explicación aparece después.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'cards') {
+    <section class="panel" aria-live="polite">
+      @if (cardFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ cardKnown() }} de {{ cardQueue().length }} sabidas</h2>
+          <p>
+            Para repasar: <strong>{{ cardReview().length }}</strong
+            >. Usa “Repasar” para volver solo a esas.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startCards()">Repetir todo</button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="cardReview().length === 0"
+              (click)="reviewCards()"
+            >
+              Repasar las dudosas
+            </button>
+          </div>
+        </div>
+      } @else if (currentCard(); as card) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(card.category) }}</span>
+          <span class="counter">{{ cardIndex() + 1 }} / {{ cardQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="cardProgress()"></span>
+        </div>
+        <button
+          type="button"
+          class="flashcard"
+          [class.flipped]="cardFlipped()"
+          [attr.aria-pressed]="cardFlipped()"
+          (click)="flipCard()"
+        >
+          @if (cardFlipped()) {
+            <span class="flash-side">Respuesta</span>
+            <strong>{{ card.back }}</strong>
+          } @else {
+            <span class="flash-side">Concepto</span>
+            <strong>{{ card.front }}</strong>
+            <span class="flash-hint">Toca para ver la respuesta</span>
+          }
+        </button>
+        @if (cardFlipped()) {
+          <div class="actions">
+            <button type="button" class="button button--quiet" (click)="markCard(false)">
+              Repasar
+            </button>
+            <button type="button" class="button" (click)="markCard(true)">La sabía</button>
+          </div>
+        } @else {
+          <p class="hint">Intenta responder en voz alta antes de voltear la tarjeta.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'memory') {
+    <section class="panel" aria-live="polite">
+      @if (memoryFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>Parejas completadas</h2>
+          <p>
+            {{ memoryMoves() }} movimientos en {{ memoryClock() }}. Cada pareja une un término con
+            su definición real.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartMemory()">Jugar otra vez</button>
+          </div>
+        </div>
+      } @else {
+        <div class="meta-row">
+          <span class="tag">Parejas {{ memoryMatched().length }} / {{ memoryPairCount() }}</span>
+          <span class="counter">{{ memoryMoves() }} movimientos · {{ memoryClock() }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="memoryProgress()"></span>
+        </div>
+        <p class="hint">
+          Encuentra cada término con su definición. Con un tema con pocas parejas, la ronda usa
+          todos los temas.
+        </p>
+        <div class="memory-grid">
+          @for (card of memoryCards(); track card.uid; let index = $index) {
+            <button
+              type="button"
+              class="memory-card"
+              [class.open]="isMemoryOpen(index) || isMemoryMatched(card)"
+              [class.matched]="isMemoryMatched(card)"
+              [disabled]="isMemoryMatched(card) || memoryLocked()"
+              [attr.aria-label]="
+                isMemoryOpen(index) || isMemoryMatched(card) ? card.text : 'Carta oculta'
+              "
+              (click)="openMemory(index)"
+            >
+              @if (isMemoryOpen(index) || isMemoryMatched(card)) {
+                <span>{{ card.text }}</span>
+              } @else {
+                <span aria-hidden="true">?</span>
+                <span class="visually-hidden">Carta oculta</span>
+              }
+            </button>
+          }
+        </div>
+        <div class="actions">
+          <button type="button" class="button button--quiet" (click)="restartMemory()">
+            Reiniciar ronda
+          </button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (mode() === 'truefalse') {
+    <section class="panel" aria-live="polite">
+      @if (tfFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ tfCorrectCount() }} de {{ tfQueue().length }} correctas</h2>
+          <p>
+            Mejor racha: <strong>{{ tfBestStreak() }}</strong
+            >. Falladas: <strong>{{ tfWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startTrueFalse()">
+              Repetir verdadero / falso
+            </button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="tfWrong().length === 0"
+              (click)="reviewWrongTrueFalse()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentTrueFalse(); as question) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(question.category) }}</span>
+          <span class="counter">{{ tfIndex() + 1 }} / {{ tfQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="tfProgress()"></span>
+        </div>
+        <h2 class="question">{{ question.statement }}</h2>
+        <div class="tf-options">
+          <button
+            type="button"
+            class="truth"
+            [class.is-correct]="tfSelected() !== null && question.answer === true"
+            [class.is-wrong]="tfSelected() === true && question.answer !== true"
+            [disabled]="tfSelected() !== null"
+            (click)="chooseTrueFalse(true)"
+          >
+            Verdadero
+          </button>
+          <button
+            type="button"
+            class="truth"
+            [class.is-correct]="tfSelected() !== null && question.answer === false"
+            [class.is-wrong]="tfSelected() === false && question.answer !== false"
+            [disabled]="tfSelected() !== null"
+            (click)="chooseTrueFalse(false)"
+          >
+            Falso
+          </button>
+        </div>
+        @if (tfSelected() !== null) {
+          <div class="feedback" [class.ok]="tfCorrectNow()" [class.bad]="!tfCorrectNow()">
+            <strong>{{ tfCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+            <p>{{ question.explanation }}</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextTrueFalse()">
+              {{ tfLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        } @else {
+          <p class="hint">Decide si la afirmación es verdadera o falsa.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'fill') {
+    <section class="panel" aria-live="polite">
+      @if (fillFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ fillCorrectCount() }} de {{ fillQueue().length }} completadas</h2>
+          <p>
+            Mejor racha: <strong>{{ fillBestStreak() }}</strong
+            >. Falladas: <strong>{{ fillWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startFill()">Repetir completar</button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="fillWrong().length === 0"
+              (click)="reviewWrongFill()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentFill(); as question) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(question.category) }}</span>
+          <span class="counter">{{ fillIndex() + 1 }} / {{ fillQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="fillProgress()"></span>
+        </div>
+        <h2 class="question">{{ question.prompt }}</h2>
+        <div class="options">
+          @for (option of question.options; track $index) {
+            <button
+              type="button"
+              class="option"
+              [class.is-selected]="fillSelected() === $index"
+              [class.is-correct]="fillSelected() !== null && option === question.answer"
+              [class.is-wrong]="fillSelected() === $index && option !== question.answer"
+              [disabled]="fillSelected() !== null"
+              (click)="chooseFill($index)"
+            >
+              <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+              <span>{{ option }}</span>
+            </button>
+          }
+        </div>
+        @if (fillSelected() !== null) {
+          <div class="feedback" [class.ok]="fillCorrectNow()" [class.bad]="!fillCorrectNow()">
+            <strong>{{ fillCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+            <p>{{ question.explanation }}</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextFill()">
+              {{ fillLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        } @else {
+          <p class="hint">Elige la opción que completa la frase.</p>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'order') {
+    <section class="panel" aria-live="polite">
+      @if (orderFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ orderScore() }} de {{ orderQueue().length }} flujos correctos</h2>
+          <p>
+            Para repasar: <strong>{{ orderWrong().length }}</strong
+            >. Los pasos se comprueban en cuanto eliges el último.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartOrder()">Jugar otra vez</button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="orderWrong().length === 0"
+              (click)="reviewWrongOrder()"
+            >
+              Repasar los fallados
+            </button>
+          </div>
+        </div>
+      } @else if (currentOrder(); as set) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(set.category) }}</span>
+          <span class="counter">{{ orderIndex() + 1 }} / {{ orderQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="orderProgress()"></span>
+        </div>
+        <h2 class="question">{{ set.title }}</h2>
+        <p class="hint">
+          Toca los pasos en el orden correcto. Puedes deshacer el último antes de completar.
+        </p>
+        <ol class="order-picked">
+          @for (step of orderPicked(); track step; let index = $index) {
+            <li>
+              <span class="order-number">{{ index + 1 }}</span>
+              <span>{{ step }}</span>
+            </li>
+          } @empty {
+            <li class="order-empty">Todavía no elegiste ningún paso.</li>
+          }
+        </ol>
+        <div class="order-pool">
+          @for (step of orderPool(); track step) {
+            <button
+              type="button"
+              class="order-step"
+              [disabled]="orderPicked().includes(step) || orderChecked()"
+              (click)="pickOrderStep(step)"
+            >
+              {{ step }}
+            </button>
+          }
+        </div>
+        <div class="actions">
+          <button
+            type="button"
+            class="button button--quiet button--small"
+            [disabled]="orderChecked() || orderPicked().length === 0"
+            (click)="undoOrderStep()"
+          >
+            Deshacer último
+          </button>
+        </div>
+        @if (orderChecked()) {
+          <div class="feedback" [class.ok]="orderCorrect()" [class.bad]="!orderCorrect()">
+            <strong>{{ orderCorrect() ? 'Orden correcto' : 'Orden incorrecto' }}</strong>
+            <p>{{ set.explanation }}</p>
+            @if (!orderCorrect()) {
+              <p class="order-correct">
+                Orden correcto:
+                @for (step of set.steps; track step; let index = $index) {
+                  <span>{{ index + 1 }}. {{ step }}</span>
+                }
+              </p>
+            }
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextOrder()">
+              {{ orderLast() ? 'Ver resultado' : 'Siguiente flujo' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'hangman') {
+    <section class="panel" aria-live="polite">
+      @if (hangmanFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ hangmanScore() }} de {{ hangmanQueue().length }} conceptos</h2>
+          <p>Se acierta al descubrir todas las letras antes de 6 fallos.</p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartHangman()">Jugar otra vez</button>
+          </div>
+        </div>
+      } @else if (currentHangman(); as word) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(word.category) }}</span>
+          <span class="counter">{{ hangmanIndex() + 1 }} / {{ hangmanQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="hangmanProgress()"></span>
+        </div>
+        <h2 class="question">Adivina el concepto</h2>
+        <p class="hint">{{ word.hint }}</p>
+        <p class="hangman-word" aria-live="polite">{{ hangmanMasked() }}</p>
+        <p class="hangman-errors">Fallos: {{ hangmanErrors() }} / 6</p>
+        <div class="alphabet">
+          @for (letter of hangmanAlphabet; track letter) {
+            <button
+              type="button"
+              class="letter-key"
+              [class.used]="hangmanGuessed().includes(letter)"
+              [disabled]="hangmanGuessed().includes(letter) || hangmanRoundOver()"
+              (click)="guessHangman(letter)"
+            >
+              {{ letter }}
+            </button>
+          }
+        </div>
+        @if (hangmanRoundOver()) {
+          <div class="feedback" [class.ok]="hangmanWon()" [class.bad]="!hangmanWon()">
+            <strong>{{ hangmanWon() ? 'Concepto descubierto' : 'Sin intentos' }}</strong>
+            <p>
+              El concepto era <strong>{{ word.term }}</strong
+              >.
+            </p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextHangman()">
+              {{ hangmanIndex() === hangmanQueue().length - 1 ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'classify') {
+    <section class="panel" aria-live="polite">
+      @if (classifyFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ classifyCorrectCount() }} de {{ classifyQueue().length }} clasificadas</h2>
+          <p>
+            Mejor racha: <strong>{{ classifyBestStreak() }}</strong
+            >. Falladas: <strong>{{ classifyWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startClassify()">
+              Repetir categorías
+            </button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="classifyWrong().length === 0"
+              (click)="reviewWrongClassify()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentClassify(); as item) {
+        <div class="meta-row">
+          <span class="tag">Clasifica la frase</span>
+          <span class="counter">{{ classifyIndex() + 1 }} / {{ classifyQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="classifyProgress()"></span>
+        </div>
+        <h2 class="question">{{ item.statement }}</h2>
+        <p class="hint">¿A qué tema pertenece?</p>
+        <div class="classify-options">
+          @for (category of categories; track category.id) {
+            <button
+              type="button"
+              class="classify-button"
+              [class.is-correct]="classifySelected() !== null && category.id === item.answer"
+              [class.is-wrong]="classifySelected() === category.id && category.id !== item.answer"
+              [class.is-selected]="classifySelected() === category.id"
+              [disabled]="classifySelected() !== null"
+              (click)="chooseClassify(category.id)"
+            >
+              {{ category.label }}
+            </button>
+          }
+        </div>
+        @if (classifySelected() !== null) {
+          <div
+            class="feedback"
+            [class.ok]="classifyCorrectNow()"
+            [class.bad]="!classifyCorrectNow()"
+          >
+            <strong>
+              {{ classifyCorrectNow() ? 'Correcto' : 'Incorrecto' }}:
+              {{ categoryLabel(item.answer) }}
+            </strong>
+            <p>{{ item.explanation }}</p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextClassify()">
+              {{ classifyLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+
+  @if (mode() === 'match') {
+    <section class="panel" aria-live="polite">
+      @if (matchFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>5 parejas relacionadas</h2>
+          <p>
+            Errores: <strong>{{ matchMistakes() }}</strong
+            >. Cada error no resta pareja.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartMatch()">Otra ronda</button>
+          </div>
+        </div>
+      } @else {
+        <div class="meta-row">
+          <span class="tag">Parejas {{ matchMatched().length }} / 5</span>
+          <span class="counter">Errores: {{ matchMistakes() }}</span>
+        </div>
+        <p class="hint">
+          Elige un término y luego su definición. Si no coincide, cuenta como error.
+        </p>
+        <div class="match-columns">
+          <div class="match-list">
+            @for (term of matchTerms(); track term) {
+              <button
+                type="button"
+                class="match-item"
+                [class.is-selected]="matchSelectedTerm() === term"
+                [class.is-done]="isMatchTermDone(term)"
+                [disabled]="isMatchTermDone(term)"
+                (click)="chooseMatchTerm(term)"
+              >
+                {{ term }}
+              </button>
+            }
+          </div>
+          <div class="match-list">
+            @for (definition of matchDefinitions(); track definition) {
+              <button
+                type="button"
+                class="match-item"
+                [class.is-done]="isMatchDefinitionDone(definition)"
+                [disabled]="isMatchDefinitionDone(definition) || !matchSelectedTerm()"
+                (click)="chooseMatchDefinition(definition)"
+              >
+                {{ definition }}
+              </button>
+            }
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="button button--quiet" (click)="restartMatch()">
+            Reiniciar ronda
+          </button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (mode() === 'guess') {
+    <section class="panel" aria-live="polite">
+      @if (guessFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado</p>
+          <h2>{{ guessCorrectCount() }} de {{ guessQueue().length }} conceptos</h2>
+          <p>
+            Mejor racha: <strong>{{ guessBestStreak() }}</strong
+            >. Falladas: <strong>{{ guessWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startGuess()">Repetir adivina</button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="guessWrong().length === 0"
+              (click)="reviewWrongGuess()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentGuess(); as question) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(question.pair.category) }}</span>
+          <span class="counter">{{ guessIndex() + 1 }} / {{ guessQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="guessProgress()"></span>
+        </div>
+        <h2 class="question">{{ question.pair.definition }}</h2>
+        <p class="hint">¿Qué término corresponde a esta definición?</p>
+        <div class="options">
+          @for (option of question.options; track $index) {
+            <button
+              type="button"
+              class="option"
+              [class.is-selected]="guessSelected() === $index"
+              [class.is-correct]="guessSelected() !== null && option === question.pair.term"
+              [class.is-wrong]="guessSelected() === $index && option !== question.pair.term"
+              [disabled]="guessSelected() !== null"
+              (click)="chooseGuess($index)"
+            >
+              <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+              <span>{{ option }}</span>
+            </button>
+          }
+        </div>
+        @if (guessSelected() !== null) {
+          <div class="feedback" [class.ok]="guessCorrectNow()" [class.bad]="!guessCorrectNow()">
+            <strong>{{ guessCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+            <p>
+              El término es <strong>{{ question.pair.term }}</strong
+              >.
+            </p>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextGuess()">
+              {{ guessLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  }
+  @if (mode() === 'rush') {
+    <section class="panel" aria-live="polite">
+      @if (rushFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Tiempo terminado</p>
+          <h2>{{ rushScore() }} aciertos</h2>
+          <p>Respondiste {{ rushIndex() + 1 }} preguntas en 60 segundos.</p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartRush()">Otra ronda</button>
+          </div>
+        </div>
+      } @else if (currentRush(); as question) {
+        <div class="meta-row">
+          <span class="tag">Contrarreloj · {{ rushSeconds() }} s</span>
+          <span class="counter">Aciertos: {{ rushScore() }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="rushProgress()"></span>
+        </div>
+        <h2 class="question">{{ question.question }}</h2>
+        <div class="options">
+          @for (option of question.options; track $index) {
+            <button type="button" class="option" (click)="chooseRush($index)">
+              <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+              <span>{{ option }}</span>
+            </button>
+          }
+        </div>
+        <p class="hint">Sin explicación: la ronda busca rapidez. Los detalles están en el quiz.</p>
+      }
+    </section>
+  }
+
+  @if (mode() === 'read') {
+    <section class="panel" aria-live="polite">
+      @if (readingFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado de lectura</p>
+          <h2>{{ readingCorrect() }} de {{ readingQuestionTotal() }} respuestas correctas</h2>
+          <p>
+            Lecturas completadas: <strong>{{ readingQueue().length }}</strong
+            >. Para repasar: <strong>{{ readingWrong().length }}</strong
+            >.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="restartReadings()">Leer otra vez</button>
+          </div>
+        </div>
+      } @else if (currentReading(); as reading) {
+        <div class="meta-row">
+          <span class="tag">{{ categoryLabel(reading.category) }}</span>
+          <span class="counter"
+            >Lectura {{ readingIndex() + 1 }} / {{ readingQueue().length }}</span
+          >
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="readingProgress()"></span>
+        </div>
+        @if (readingPhase() === 'read') {
+          <article class="reading">
+            <h2>{{ reading.title }}</h2>
+            @for (paragraph of reading.paragraphs; track $index) {
+              <p>{{ paragraph }}</p>
+            }
+            <h3>Flujo completo</h3>
+            <ol class="order-picked reading-flow">
+              @for (step of reading.flow; track step; let index = $index) {
+                <li>
+                  <span class="order-number">{{ index + 1 }}</span>
+                  <span>{{ step }}</span>
+                </li>
+              }
+            </ol>
+            <div class="actions">
+              <button type="button" class="button" (click)="beginReadingQuestions()">
+                Comenzar preguntas ({{ reading.questions.length }})
+              </button>
+            </div>
+          </article>
+        } @else if (currentReadingQuestion(); as question) {
+          <div class="meta-row">
+            <span class="tag">{{ reading.title }}</span>
+            <span class="counter">
+              Pregunta {{ readingQuestionIndex() + 1 }} / {{ readingQuestionsCount() }}
+            </span>
+          </div>
+          <div class="bar" aria-hidden="true">
+            <span [style.width.%]="readingQuestionProgress()"></span>
+          </div>
+          <h2 class="question">{{ question.question }}</h2>
+          <div class="options">
+            @for (option of question.options; track $index) {
+              <button
+                type="button"
+                class="option"
+                [class.is-selected]="readingSelected() === $index"
+                [class.is-correct]="readingSelected() !== null && option === question.answer"
+                [class.is-wrong]="readingSelected() === $index && option !== question.answer"
+                [disabled]="readingSelected() !== null"
+                (click)="chooseReading($index)"
+              >
+                <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+                <span>{{ option }}</span>
+              </button>
+            }
+          </div>
+          @if (readingSelected() !== null) {
+            <div
+              class="feedback"
+              [class.ok]="readingCorrectNow()"
+              [class.bad]="!readingCorrectNow()"
+            >
+              <strong>{{ readingCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+              <p>{{ question.explanation }}</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="button" (click)="nextReadingQuestion()">
+                {{
+                  readingLastQuestion()
+                    ? readingLast()
+                      ? 'Ver resultado'
+                      : 'Siguiente lectura'
+                    : 'Siguiente pregunta'
+                }}
+              </button>
+            </div>
+          } @else {
+            <p class="hint">Responde con lo que leíste. La explicación aparece después.</p>
+          }
+        }
+      }
+    </section>
+  }
+  @if (mode() === 'tech') {
+    <section class="panel tech-panel" aria-live="polite">
+      @if (techFinished()) {
+        <div class="summary">
+          <p class="eyebrow">Resultado de tecnologías</p>
+          <h2>{{ techCorrect() }} de {{ techQueue().length }} correctas</h2>
+          <p>
+            Falladas: <strong>{{ techWrong().length }}</strong
+            >. Cada ficha mostró propósito, estado actual y alojamiento.
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="startTech()">Otra ronda</button>
+            <button
+              type="button"
+              class="button button--quiet"
+              [disabled]="techWrong().length === 0"
+              (click)="reviewWrongTech()"
+            >
+              Repasar las falladas
+            </button>
+          </div>
+        </div>
+      } @else if (currentTechQuestion(); as question) {
+        <div class="meta-row">
+          <span class="tag">{{ question.item.layerLabel }}</span>
+          <span class="counter">Tecnología {{ techIndex() + 1 }} / {{ techQueue().length }}</span>
+        </div>
+        <div class="bar" aria-hidden="true">
+          <span [style.width.%]="techProgress()"></span>
+        </div>
+        <div class="tech-intro">
+          <p class="eyebrow">{{ techDimensionLabel(question.dimension) }}</p>
+          <h2>{{ question.item.name }}</h2>
+          <p class="question">{{ question.prompt }}</p>
+        </div>
+        <div class="options">
+          @for (option of question.options; track $index) {
+            <button
+              type="button"
+              class="option"
+              [class.is-selected]="techSelected() === $index"
+              [class.is-correct]="techSelected() !== null && option === question.answer"
+              [class.is-wrong]="techSelected() === $index && option !== question.answer"
+              [disabled]="techSelected() !== null"
+              (click)="chooseTech($index)"
+            >
+              <span class="letter" aria-hidden="true">{{ letter($index) }}</span>
+              <span>{{ option }}</span>
+            </button>
+          }
+        </div>
+        @if (techSelected() !== null) {
+          <div class="feedback" [class.ok]="techCorrectNow()" [class.bad]="!techCorrectNow()">
+            <strong>{{ techCorrectNow() ? 'Correcto' : 'Incorrecto' }}</strong>
+            <p>Respuesta correcta: {{ question.answer }}</p>
+          </div>
+          <div class="tech-facts">
+            <article>
+              <span>Para qué sirve</span>
+              <p>{{ question.item.purpose }}</p>
+            </article>
+            <article>
+              <span>Qué hace ahora</span>
+              <p>{{ question.item.now }}</p>
+            </article>
+            <article>
+              <span>Dónde está alojado</span>
+              <p>{{ question.item.host }}</p>
+            </article>
+          </div>
+          <p class="tech-path">
+            <span class="tag">Ruta en el código</span>
+            <code>{{ question.item.codePath }}</code>
+          </p>
+          <div class="actions">
+            <button type="button" class="button" (click)="nextTech()">
+              {{ techLast() ? 'Ver resultado' : 'Siguiente tecnología' }}
+            </button>
+          </div>
+        } @else {
+          <p class="hint">Elige una opción. Después verás la ficha completa de la tecnología.</p>
+        }
+      }
+      <details class="tech-flow">
+        <summary>Ver flujo completo de tecnologías</summary>
+        <ol>
+          @for (step of techFlow; track step; let index = $index) {
+            <li>
+              <span class="order-number">{{ index + 1 }}</span>
+              <span>{{ step }}</span>
+            </li>
+          }
+        </ol>
+      </details>
+    </section>
+  }
+  <footer class="foot">
+    <p>
+      Contenido basado en el código real y en <code>docs/INFORME_PRESENTACION_DEFENSA.md</code>. Si
+      el documento y el código difieren, gana el código.
+    </p>
+  </footer>
+</main>

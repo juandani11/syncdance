@@ -1,3 +1,6 @@
+// DEFENSA: valida la referencia versionada antes de publicarla en disco.
+// Flujo: limita 8 MB comprimidos y 16 MB expandidos, verifica SHA-256, esquema, 12 Hz y timestamps crecientes.
+// Clave: una referencia corrupta nunca reemplaza la anterior; las muestras sin pose quedan como NO_USABLE_POSE.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';

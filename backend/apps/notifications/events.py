@@ -1,3 +1,6 @@
+# DEFENSA: catálogo de eventos que producen avisos.
+# Flujo: cada función arma título, cuerpo, ruta y dedupe_key; luego llama a services.notify.
+# Clave: aquí se ve qué se avisa, a quién y por qué el mismo evento no se repite.
 """Who is told what, for each event of the platform.
 
 Each function builds the message and calls `services.notify`; the dedupe

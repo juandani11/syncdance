@@ -1,3 +1,6 @@
+// DEFENSA: control visual para activar y configurar el recordatorio de práctica.
+// Flujo: edita hora y días, y guarda los cambios en ReminderSettings.
+// Clave: el recordatorio es local y no depende de permisos de push.
 import 'dart:async';
 
 import 'package:flutter/material.dart';

@@ -94,13 +94,30 @@ class SyncDanceApp extends StatefulWidget {
   State<SyncDanceApp> createState() => _SyncDanceAppState();
 }
 
-class _SyncDanceAppState extends State<SyncDanceApp> {
+class _SyncDanceAppState extends State<SyncDanceApp>
+    with WidgetsBindingObserver {
   late final GoRouter _router = widget.router ?? createAppRouter();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     if (widget.router == null) _router.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Back online after backgrounding: retry a push token registration that
+    // failed offline while the account stayed signed in.
+    if (state == AppLifecycleState.resumed) {
+      unawaited(PushMessaging.instance.retryPending());
+    }
   }
 
   @override

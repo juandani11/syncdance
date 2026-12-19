@@ -1,3 +1,6 @@
+// DEFENSA: almacenamiento local privado de las sesiones.
+// Flujo: separa por cuenta y servidor, escribe de forma atómica y limita 256 KB por archivo y 32 MB totales.
+// Clave: un archivo inválido no se ofrece en el historial; el resumen no se pierde si falla la red.
 import 'dart:convert';
 import 'dart:io';
 

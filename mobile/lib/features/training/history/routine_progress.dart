@@ -1,3 +1,6 @@
+// DEFENSA: calcula mejor marca y tendencia sin mezclar prácticas incomparables.
+// Flujo: exige misma referencia, mismo modo, velocidad 1x y cobertura >=50 %.
+// Clave: la mejor partida del juego se elige por puntos; sin evidencia suficiente no se inventa una marca.
 import '../game/dance_game.dart';
 import 'saved_session.dart';
 

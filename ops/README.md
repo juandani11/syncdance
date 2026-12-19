@@ -1,5 +1,10 @@
 # Operación en producción
 
+Para obtener y completar cada credencial o dato del despliegue (dominio,
+secretos, Firebase, correo, firma del APK y copias externas), ver
+[GUIA_DESPLIEGUE.md](GUIA_DESPLIEGUE.md). Esta página es el manual operativo
+del día a día.
+
 Un servidor Linux con Docker y `docker-compose.prod.yml`:
 
 | Servicio | Función |

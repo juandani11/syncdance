@@ -1,3 +1,6 @@
+// DEFENSA: presentación del resumen de una práctica.
+// Flujo: muestra similitud, componentes, cobertura, tramos y los avisos más frecuentes.
+// Clave: permite repetir o finalizar y guardar; deja visible el resumen si el guardado falla.
 import 'package:flutter/material.dart';
 
 import '../comparison/follow_mode.dart';

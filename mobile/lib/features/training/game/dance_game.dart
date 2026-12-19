@@ -1,3 +1,6 @@
+// DEFENSA: agrupa comparaciones en movimientos y calcula la calificación del juego.
+// Flujo: movimiento de 1 s o beat grid, cierre 400 ms después, evidencia mínima 40 %, umbrales 85/70/50.
+// Clave: PERFECT/GREAT/GOOD/MISS, combo y estrellas; lo no calificado no penaliza la similitud técnica.
 import 'dart:math' as math;
 
 import '../../routines/reference/motion_reference.dart';

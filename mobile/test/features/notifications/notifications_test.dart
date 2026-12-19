@@ -1,3 +1,6 @@
+// DEFENSA: pruebas del lado móvil de la bandeja y los recordatorios.
+// Flujo: valida lectura, navegación y configuración local sin depender de Firebase.
+// Clave: demuestra que la app sigue funcionando cuando el push no está disponible.
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +11,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:syncdance_mobile/core/network/catalog_session.dart';
 import 'package:syncdance_mobile/core/notifications/local_notifications.dart';
+import 'package:syncdance_mobile/core/notifications/push_messaging.dart';
 import 'package:syncdance_mobile/core/notifications/reminder_settings.dart';
 import 'package:syncdance_mobile/features/notifications/app_notification.dart';
 import 'package:syncdance_mobile/features/notifications/notifications_screen.dart';
@@ -251,6 +255,243 @@ void main() {
       });
       await tester.pumpAndSettle();
       expect(find.text('Reintentar'), findsOneWidget);
+    });
+  });
+
+  group('push registration', () {
+    CatalogSession session(MockClient client) {
+      final api = CatalogApi('http://localhost/api', client: client);
+      addTearDown(api.close);
+      return CatalogSession(api)..account = const Account(7, 'ana', 'token');
+    }
+
+    test(
+      'registers the token after signing in with platform and version',
+      () async {
+        final requests = <http.Request>[];
+        final current = session(
+          MockClient((request) async {
+            requests.add(request);
+            return http.Response('', 204);
+          }),
+        );
+        final errors = <Object>[];
+        final registrar = PushRegistrar(
+          session: current,
+          readToken: () async => 'fcm-1',
+          requestPermission: () async {},
+          readAppVersion: () async => '1.2.0',
+          platform: () => 'ANDROID',
+          retryDelays: const [],
+          onError: errors.add,
+        );
+        addTearDown(registrar.dispose);
+        await registrar.signedIn();
+        expect(requests, hasLength(1));
+        expect(requests.single.url.path, endsWith('notifications/devices/'));
+        expect(jsonDecode(requests.single.body), {
+          'token': 'fcm-1',
+          'platform': 'ANDROID',
+          'app_version': '1.2.0',
+        });
+        expect(registrar.pending, isFalse);
+        expect(errors, isEmpty);
+      },
+    );
+
+    test('a permission error does not block registering the token', () async {
+      final tokens = <String>[];
+      final current = session(
+        MockClient((request) async {
+          tokens.add((jsonDecode(request.body) as Map)['token'] as String);
+          return http.Response('', 204);
+        }),
+      );
+      final errors = <Object>[];
+      final registrar = PushRegistrar(
+        session: current,
+        readToken: () async => 'fcm-1',
+        requestPermission: () async => throw StateError('denied'),
+        readAppVersion: () async => '',
+        platform: () => 'ANDROID',
+        retryDelays: const [],
+        onError: errors.add,
+      );
+      addTearDown(registrar.dispose);
+      await registrar.signedIn();
+      expect(tokens, ['fcm-1']);
+      expect(errors, hasLength(1));
+      expect(registrar.pending, isFalse);
+    });
+
+    test(
+      'a failed registration stays pending and retries automatically',
+      () async {
+        var online = false;
+        final tokens = <String>[];
+        final current = session(
+          MockClient((request) async {
+            if (!online) throw http.ClientException('offline');
+            tokens.add((jsonDecode(request.body) as Map)['token'] as String);
+            return http.Response('', 204);
+          }),
+        );
+        final errors = <Object>[];
+        final registrar = PushRegistrar(
+          session: current,
+          readToken: () async => 'fcm-1',
+          requestPermission: () async {},
+          readAppVersion: () async => '',
+          platform: () => 'ANDROID',
+          retryDelays: const [Duration(milliseconds: 20)],
+          onError: errors.add,
+        );
+        addTearDown(registrar.dispose);
+        await registrar.signedIn();
+        expect(registrar.pending, isTrue);
+        expect(errors, hasLength(1));
+        expect(tokens, isEmpty);
+        online = true;
+        await Future<void>.delayed(const Duration(milliseconds: 80));
+        expect(tokens, ['fcm-1']);
+        expect(registrar.pending, isFalse);
+      },
+    );
+
+    test(
+      'token refresh registers the new token even after a failure',
+      () async {
+        var fail = true;
+        final tokens = <String>[];
+        final current = session(
+          MockClient((request) async {
+            if (fail) throw http.ClientException('offline');
+            tokens.add((jsonDecode(request.body) as Map)['token'] as String);
+            return http.Response('', 204);
+          }),
+        );
+        final errors = <Object>[];
+        final registrar = PushRegistrar(
+          session: current,
+          readToken: () async => 'fcm-1',
+          requestPermission: () async {},
+          readAppVersion: () async => '',
+          platform: () => 'ANDROID',
+          retryDelays: const [],
+          onError: errors.add,
+        );
+        addTearDown(registrar.dispose);
+        await registrar.signedIn();
+        expect(registrar.pending, isTrue);
+        fail = false;
+        await registrar.tokenRefreshed('fcm-2');
+        expect(tokens, ['fcm-2']);
+        expect(registrar.pending, isFalse);
+        expect(errors, isNotEmpty);
+      },
+    );
+
+    test('returning to the foreground retries a failed registration', () async {
+      var fail = true;
+      final tokens = <String>[];
+      final current = session(
+        MockClient((request) async {
+          if (fail) throw http.ClientException('offline');
+          tokens.add((jsonDecode(request.body) as Map)['token'] as String);
+          return http.Response('', 204);
+        }),
+      );
+      final registrar = PushRegistrar(
+        session: current,
+        readToken: () async => 'fcm-1',
+        requestPermission: () async {},
+        readAppVersion: () async => '',
+        platform: () => 'ANDROID',
+        retryDelays: const [],
+      );
+      addTearDown(registrar.dispose);
+      await registrar.signedIn();
+      expect(registrar.pending, isTrue);
+      fail = false;
+      await registrar.resume();
+      expect(tokens, ['fcm-1']);
+      expect(registrar.pending, isFalse);
+    });
+
+    test('sign-out removes the token from the server', () async {
+      final calls = <String>[];
+      final current = session(
+        MockClient((request) async {
+          calls.add('${request.url.path}|${request.body}');
+          return http.Response('', 204);
+        }),
+      );
+      var deleted = 0;
+      final registrar = PushRegistrar(
+        session: current,
+        readToken: () async => 'fcm-1',
+        requestPermission: () async {},
+        deleteToken: () async => deleted++,
+        readAppVersion: () async => '',
+        platform: () => 'ANDROID',
+        retryDelays: const [],
+      );
+      addTearDown(registrar.dispose);
+      await registrar.signedIn();
+      await registrar.signingOut(current);
+      expect(calls, hasLength(2));
+      expect(calls.first, contains('notifications/devices/'));
+      expect(calls.last, contains('notifications/devices/remove/'));
+      expect(jsonDecode(calls.last.split('|')[1]), {'token': 'fcm-1'});
+      expect(deleted, 0);
+      expect(registrar.token, isNull);
+      expect(registrar.pending, isFalse);
+    });
+
+    test(
+      'offline sign-out deletes the local token instead of leaking pushes',
+      () async {
+        var online = true;
+        final removeCalls = <String>[];
+        final current = session(
+          MockClient((request) async {
+            if (request.url.path.endsWith('notifications/devices/remove/')) {
+              removeCalls.add(request.url.path);
+            }
+            if (!online) throw http.ClientException('offline');
+            return http.Response('', 204);
+          }),
+        );
+        var deleted = 0;
+        final errors = <Object>[];
+        final registrar = PushRegistrar(
+          session: current,
+          readToken: () async => 'fcm-1',
+          requestPermission: () async {},
+          deleteToken: () async => deleted++,
+          readAppVersion: () async => '',
+          platform: () => 'ANDROID',
+          retryDelays: const [],
+          onError: errors.add,
+        );
+        addTearDown(registrar.dispose);
+        await registrar.signedIn();
+        online = false;
+        await registrar.signingOut(current);
+        expect(removeCalls, hasLength(1));
+        expect(deleted, 1);
+        expect(errors, hasLength(1));
+        expect(registrar.token, isNull);
+        expect(registrar.pending, isFalse);
+      },
+    );
+
+    test('a push is only shown for the signed-in account', () {
+      expect(pushMatchesAccount({'user_id': '7'}, 7), isTrue);
+      expect(pushMatchesAccount({'user_id': 7}, 7), isTrue);
+      expect(pushMatchesAccount({'user_id': '8'}, 7), isFalse);
+      expect(pushMatchesAccount({}, 7), isFalse);
+      expect(pushMatchesAccount({'user_id': '7'}, null), isFalse);
     });
   });
 }

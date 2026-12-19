@@ -1,3 +1,6 @@
+# DEFENSA: servicio central para crear avisos y gestionar dispositivos.
+# Flujo: guarda una Notification por persona, evita duplicados y encola el push después del commit.
+# Clave: si FCM falla, el aviso ya está en la bandeja; también registra, elimina y marca leído.
 import logging
 
 from django.db import IntegrityError, transaction

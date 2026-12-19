@@ -285,10 +285,13 @@ export class DancerComponent implements AfterViewInit, OnDestroy {
     const rating = root.querySelector<HTMLElement>('.rating')!;
     const cycle = MOVE_MS + HOLD_MS;
     let shown = 0;
-    const began = performance.now();
+    let began: number | null = null;
 
     const tick = (now: number) => {
-      const elapsed = now - began;
+      // rAF may hand a timestamp from before animate() was scheduled; anchor
+      // at the first frame so elapsed is never negative (index would be -1).
+      const started = began ?? (began = now);
+      const elapsed = Math.max(0, now - started);
       const index = Math.floor(elapsed / cycle) % MOVES.length;
       const from = MOVES[index].pose;
       const toIndex = (index + 1) % MOVES.length;

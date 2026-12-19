@@ -1,3 +1,6 @@
+// DEFENSA: captura de cámara frontal para la práctica, sin audio ni grabación.
+// Flujo: CameraX, NV21 en Android, arranque serializado, generaciones y timestamps monotónicos.
+// Clave: al pausar sube la generación y descarta frames viejos; no guarda ni envía buffers.
 import 'dart:async';
 
 import 'package:camera/camera.dart';

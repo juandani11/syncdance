@@ -1,3 +1,6 @@
+// DEFENSA: pantalla que conecta cámara, pose, calibración y práctica.
+// Flujo: positioning, calibración visual, countdown de 3 s y playing; también abre el benchmark de 60 s.
+// Clave: si se pierde la pose se cancela la cuenta y se vuelve a positioning; no se guarda video.
 import 'dart:async';
 
 import 'package:camera/camera.dart';

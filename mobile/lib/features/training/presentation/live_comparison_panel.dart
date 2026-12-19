@@ -1,3 +1,6 @@
+// DEFENSA: panel que muestra el puntaje y el aviso en vivo.
+// Flujo: lee el estado de LivePractice y enseña similitud, cobertura y la corrección actual.
+// Clave: se oculta al pausar, saltar, perder calidad o cuando el resultado expira.
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:video_player/video_player.dart';

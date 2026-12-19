@@ -1,3 +1,6 @@
+// DEFENSA: caché local de referencias por cuenta y servidor.
+// Flujo: escribe en un directorio temporal, renombra al final y limita la cuota a 64 MB.
+// Clave: decodifica en un isolate y una entrada corrupta se ignora sin afectar a las demás.
 import 'dart:convert';
 import 'dart:io';
 

@@ -1,3 +1,6 @@
+// DEFENSA: modelo pose-v1 compartido por cámara, compuerta, comparador y resumen.
+// Flujo: 33 articulaciones canónicas con coordenadas normalizadas, confianza y timestamp monotónico.
+// Clave: la z se descarta porque su escala no está validada; fuera de [0,1] significa articulación fuera de cuadro.
 /// Canonical anatomical joints, independent of any pose SDK.
 enum Joint {
   nose,

@@ -225,6 +225,14 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": timedelta(hours=1),
         "options": {"expires": 50 * 60},
     },
+    # Push failures (FCM down, phone offline, no token yet) stay in the inbox
+    # with pushed_at=None; every 5 minutes recent notifications with a phone
+    # registered are retried. The 24 h window lives in the task.
+    "retry-unsent-notifications": {
+        "task": "apps.notifications.tasks.retry_unsent_notifications",
+        "schedule": timedelta(minutes=5),
+        "options": {"expires": 4 * 60},
+    },
 }
 # The worker logs through LOGGING below instead of replacing the root handlers.
 CELERY_WORKER_HIJACK_ROOT_LOGGER = False

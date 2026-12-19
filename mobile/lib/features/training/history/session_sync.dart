@@ -1,3 +1,6 @@
+// DEFENSA: cola offline idempotente que sube los resúmenes al backend.
+// Flujo: envía del más antiguo al más nuevo, se detiene en fallos transitorios y reintenta al abrir sesión.
+// Clave: UUID evita duplicados; 400/409 se marcan rechazados y 401 renueva el token una vez.
 import '../../../core/network/catalog_session.dart';
 import '../../routines/reference/motion_reference.dart';
 import 'saved_session.dart';

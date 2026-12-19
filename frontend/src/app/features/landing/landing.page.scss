@@ -51,6 +51,12 @@
   text-underline-offset: 0.25em;
 }
 
+.bar-links {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

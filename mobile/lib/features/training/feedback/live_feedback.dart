@@ -1,3 +1,6 @@
+// DEFENSA: decide cuándo mostrar un aviso sin que la pantalla parpadee.
+// Flujo: exige 400 ms de persistencia y 4 muestras, limita el hueco a 250 ms y aplica cooldown por región.
+// Clave: muestra un solo aviso a la vez; no ser visto no genera un aviso de error.
 import 'feedback_rules.dart';
 
 class _Evidence {

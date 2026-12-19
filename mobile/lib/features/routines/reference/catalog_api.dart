@@ -1,3 +1,6 @@
+// DEFENSA: cliente HTTP del catálogo, referencias y descargas.
+// Flujo: usa la sesión y el token, pagina rutinas, pide metadatos y descarga JSON/video/pitch.
+// Clave: centraliza los endpoints que alimentan la caché local y la práctica offline.
 import 'dart:async';
 import 'dart:convert';
 // The http client turns socket errors into ClientException but lets a failed

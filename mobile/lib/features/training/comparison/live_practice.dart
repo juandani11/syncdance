@@ -1,3 +1,6 @@
+// DEFENSA: orquestador de la práctica en vivo.
+// Flujo: recibe video y frames, usa CaptureVideoClock, PoseMatcher, feedback y SessionAccumulator.
+// Clave: expone el estado que ve la pantalla y expira resultados viejos a los 250 ms.
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';

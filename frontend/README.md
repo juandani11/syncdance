@@ -12,6 +12,7 @@ nginx también es la entrada única a Django: reenvía `/api`, `/admin` y
 | `/estudio` | Instructores | Subir rutinas, marcar compás y pasos, publicarlas, proponerlas al catálogo y ver el progreso de sus cursos |
 | `/admin/` | Instructores (y administración avanzada) | Django Admin: cursos, tareas, progreso y observaciones |
 | `/privacidad`, `/terminos` | Todos | Textos legales (responsable y contacto desde `/api/auth/legal/`) |
+| `/defensa` | Alumnos e instructores | Modo defensa: 14 juegos para estudiar el código, la arquitectura y las respuestas de la demo |
 | `/cuenta/recuperar`, `/cuenta/restablecer`, `/cuenta/borrar` | Alumnos e instructores | Recuperar la contraseña y borrar la cuenta |
 
 ## Estudio del instructor

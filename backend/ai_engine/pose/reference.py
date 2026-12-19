@@ -1,3 +1,6 @@
+# DEFENSA: MediaPipe del servidor para procesar el video maestro del instructor.
+# Flujo: extrae la pose del maestro, genera la referencia versionada y calcula cobertura/calidad.
+# Clave: no es la IA local del alumno; esa corre con ML Kit en el teléfono.
 """Offline video-to-reference adapter. Native dependencies are loaded only by workers."""
 
 import gzip

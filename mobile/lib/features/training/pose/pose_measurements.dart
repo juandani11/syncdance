@@ -1,3 +1,6 @@
+// DEFENSA: compuerta de encuadre y calibración local antes de comparar.
+// Flujo: exige 13 articulaciones, confianza >=0.6, cuerpo completo y distancia válida; luego pide 1 s y 8 muestras.
+// Clave: la calibración fija la escala del torso; la EMA solo suaviza la pantalla, la comparación usa la pose sin suavizar.
 import 'dart:math' as math;
 
 import 'body_features.dart';

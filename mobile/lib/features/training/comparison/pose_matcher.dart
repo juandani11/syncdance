@@ -1,3 +1,6 @@
+// DEFENSA: compara la pose del alumno con la referencia versionada.
+// Flujo: busca la muestra más cercana en ±200 ms, exige 6 ángulos y 12 articulaciones, y promedia angleScore con positionScore.
+// Clave: si falta evidencia devuelve null; no cruza huecos ni inventa un cero.
 import 'dart:math' as math;
 
 import '../../routines/reference/motion_reference.dart';

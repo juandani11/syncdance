@@ -1,3 +1,6 @@
+// DEFENSA: preferencias del recordatorio de práctica.
+// Flujo: guarda si está activo, la hora y los días elegidos.
+// Clave: la pantalla de ajustes y el programador local leen el mismo modelo.
 import 'dart:convert';
 import 'dart:io';
 

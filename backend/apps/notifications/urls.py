@@ -1,3 +1,6 @@
+# DEFENSA: rutas HTTP del módulo de notificaciones.
+# Flujo: /notifications/, /read/, /devices/ y /devices/remove/.
+# Clave: separa la bandeja del registro de tokens para que cerrar sesión no borre avisos.
 from django.urls import path
 
 from .views import DeviceRemoveView, DeviceView, MarkReadView, NotificationListView

@@ -1,3 +1,6 @@
+// DEFENSA: contrato sustituible entre la app y el motor de pose.
+// Flujo: start() abre el stream de PoseFrame; stop() lo cierra; stats mide frames procesados y descartados.
+// Clave: la app depende de esta interfaz, no directamente de ML Kit; el adaptador real vive en adapters/.
 import 'pose_frame.dart';
 
 /// Boundary for an on-device estimator and its capture adapter.

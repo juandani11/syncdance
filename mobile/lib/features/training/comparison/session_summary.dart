@@ -1,3 +1,6 @@
+// DEFENSA: construye el resumen numérico que se guarda y sincroniza.
+// Flujo: guarda el primer resultado válido de cada bin de 100 ms y agrupa tramos de 5 s con cobertura.
+// Clave: un bin sin comparación no existe; la ausencia no se convierte en cero y las versiones permiten comparar.
 import '../../routines/reference/motion_reference.dart';
 import 'follow_mode.dart';
 import 'pose_matcher.dart';

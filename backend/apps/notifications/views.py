@@ -1,3 +1,6 @@
+# DEFENSA: endpoints de la bandeja y de los dispositivos.
+# Flujo: lista avisos, marca leídos y registra/elimina tokens FCM.
+# Clave: usa permisos de usuario autenticado; el teléfono solo ve sus propios avisos.
 from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.generics import ListAPIView
