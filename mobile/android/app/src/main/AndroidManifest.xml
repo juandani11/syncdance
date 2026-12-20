@@ -47,10 +47,14 @@
             </intent-filter>
         </activity>
         <!-- Push messages shown by Android while the app is closed use the
-             same channel the app creates (LocalNotifications.generalChannel). -->
+             same channel the app creates (LocalNotifications.generalChannel)
+             and a proper drawable as the status-bar icon. -->
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="syncdance_general" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
             <intent-filter>

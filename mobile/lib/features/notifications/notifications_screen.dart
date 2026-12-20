@@ -176,9 +176,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     return Scaffold(
       appBar: AppBar(title: const Text('Notificaciones')),
-      body: RefreshIndicator(
-        onRefresh: _session.account == null ? () async {} : _load,
-        child: body,
+      body: ValueListenableBuilder<bool>(
+        valueListenable: PushMessaging.instance.permissionDenied,
+        builder: (context, denied, _) => Column(
+          children: [
+            if (denied)
+              Container(
+                width: double.infinity,
+                color: theme.colorScheme.errorContainer,
+                padding: const EdgeInsets.all(12),
+                child: Text(
+                  'Las notificaciones del sistema están desactivadas. '
+                  'Actívalas en Ajustes del teléfono para recibir avisos '
+                  'fuera de la app.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: theme.colorScheme.onErrorContainer),
+                ),
+              ),
+            Expanded(
+              child: RefreshIndicator(
+                onRefresh: _session.account == null ? () async {} : _load,
+                child: body,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

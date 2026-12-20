@@ -302,6 +302,16 @@ class PushMessaging {
   /// Unread notifications may have changed (a message arrived).
   final changes = ValueNotifier<int>(0);
 
+  /// True when the phone refuses system notifications (Android 13+ denied).
+  final permissionDenied = ValueNotifier<bool>(false);
+
+  void _setPermission(AuthorizationStatus status) {
+    // `notDetermined` only means "never asked", not "refused".
+    permissionDenied.value =
+        status == AuthorizationStatus.denied ||
+        status == AuthorizationStatus.deniedPermanently;
+  }
+
   Future<void> init(CatalogSession session) async {
     _session = session;
     try {
@@ -314,7 +324,10 @@ class PushMessaging {
     final messaging = FirebaseMessaging.instance;
     _registrar = PushRegistrar(
       session: session,
-      requestPermission: () => messaging.requestPermission(),
+      requestPermission: () async {
+        final settings = await messaging.requestPermission();
+        _setPermission(settings.authorizationStatus);
+      },
       // Classic registration tokens: the server sends with firebase-admin's
       // token API, not the newer installation-ID targets of register().
       // ignore: deprecated_member_use
@@ -353,9 +366,17 @@ class PushMessaging {
   /// Before the session is cleared: stop listening and remove the token.
   Future<void> signingOut(CatalogSession session) => _signingOut(session);
 
-  /// The app came back to the foreground: retry a pending registration.
+  /// The app came back to the foreground: refresh permission and retry a
+  /// pending registration.
   Future<void> retryPending() async {
-    if (!_enabled || _session?.account == null) return;
+    if (!_enabled) return;
+    try {
+      final settings = await FirebaseMessaging.instance.getNotificationSettings();
+      _setPermission(settings.authorizationStatus);
+    } catch (_) {
+      // Keep the last known state when settings cannot be read.
+    }
+    if (_session?.account == null) return;
     await _registrar?.resume();
   }
 

@@ -256,6 +256,31 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Reintentar'), findsOneWidget);
     });
+
+    testWidgets('warns when system notifications are denied', (tester) async {
+      PushMessaging.instance.permissionDenied.value = true;
+      addTearDown(() => PushMessaging.instance.permissionDenied.value = false);
+      final current = session(
+        MockClient(
+          (_) async => http.Response(
+            jsonEncode({'results': [], 'unread': 0}),
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          ),
+        ),
+      );
+      await tester.runAsync(() async {
+        await tester.pumpWidget(
+          MaterialApp(home: NotificationsScreen(session: current)),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('notificaciones del sistema están desactivadas'),
+        findsOneWidget,
+      );
+    });
   });
 
   group('push registration', () {

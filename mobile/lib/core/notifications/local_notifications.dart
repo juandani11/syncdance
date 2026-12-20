@@ -80,7 +80,9 @@ class LocalNotifications implements PracticeNotifier {
       }
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          // A drawable, not the adaptive launcher: Android draws a blank
+          // square when the small icon is an adaptive mipmap.
+          android: AndroidInitializationSettings('ic_notification'),
         ),
         onDidReceiveNotificationResponse: (response) => _open(response.payload),
       );
@@ -136,6 +138,7 @@ class LocalNotifications implements PracticeNotifier {
           generalChannel.id,
           generalChannel.name,
           channelDescription: generalChannel.description,
+          icon: 'ic_notification',
           importance: Importance.high,
           priority: Priority.high,
           styleInformation: BigTextStyleInformation(body),
@@ -149,6 +152,7 @@ class LocalNotifications implements PracticeNotifier {
       reminderChannel.id,
       reminderChannel.name,
       channelDescription: reminderChannel.description,
+      icon: 'ic_notification',
     ),
   );
 
