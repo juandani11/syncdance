@@ -164,12 +164,24 @@ class PublishSerializer(serializers.Serializer):
 
 
 class StudioCourseSerializer(serializers.ModelSerializer):
-    students = serializers.IntegerField(read_only=True)
+    students = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
         fields = ("id", "name", "join_code", "accepts_students", "students")
         read_only_fields = fields
+
+    def get_students(self, obj) -> int:
+        annotated = getattr(obj, "students", None)
+        return annotated if annotated is not None else obj.enrollments.count()
+
+
+class StudioCourseWriteSerializer(StudioCourseSerializer):
+    """Create or edit a course from the studio: its name and whether new
+    students can still join with the code. The instructor is the caller."""
+
+    class Meta(StudioCourseSerializer.Meta):
+        read_only_fields = ("id", "join_code", "students")
 
 
 class QualityProblemSerializer(serializers.Serializer):

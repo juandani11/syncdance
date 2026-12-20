@@ -11,7 +11,8 @@ from rest_framework.views import APIView
 from apps.accounts.serializers import DetailSerializer
 from apps.coaching.concordance import concordance
 from apps.coaching.models import Course, PracticeRating, SessionNote
-from apps.coaching.selectors import students_of
+from apps.coaching.selectors import courses_managed_by, students_of
+from apps.coaching.services import regenerate_join_code
 from apps.routines.models import Routine, RoutineReference
 from apps.training.models import DanceSession
 from common.permissions import IsInstructorOrAdmin
@@ -28,6 +29,7 @@ from .serializers import (
     RatingSerializer,
     StudioCourseDetailSerializer,
     StudioCourseSerializer,
+    StudioCourseWriteSerializer,
     StudioRoutineSerializer,
     StudioRoutineWriteSerializer,
 )
@@ -188,19 +190,41 @@ class StudioRoutineViewSet(
 
 
 class StudioCourseViewSet(
-    mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+    mixins.CreateModelMixin,
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    mixins.DestroyModelMixin,
+    viewsets.GenericViewSet,
 ):
-    """The instructor's courses: where routines are published and how the
-    students are doing (difficulty map, recent practices, ratings)."""
+    """The instructor's courses: create and manage them, and see where
+    students struggle (difficulty map, recent practices, ratings)."""
 
     permission_classes = [IsInstructorOrAdmin]
     serializer_class = StudioCourseSerializer
     pagination_class = None
 
     def get_serializer_class(self):
+        if self.action in ("create", "update", "partial_update"):
+            return StudioCourseWriteSerializer
         if self.action == "retrieve":
             return StudioCourseDetailSerializer
         return StudioCourseSerializer
+
+    def perform_create(self, serializer):
+        serializer.save(instructor=self.request.user)
+
+    @extend_schema(
+        request=None,
+        responses={200: StudioCourseSerializer},
+        description="Generate a new join code: the previous one stops working, "
+        "and already enrolled students stay.",
+    )
+    @action(detail=True, methods=["post"], url_path="new-code")
+    def new_code(self, request, pk=None):
+        course = self.get_object()
+        regenerate_join_code(course=course)
+        return Response(StudioCourseSerializer(self.get_object()).data)
 
     @extend_schema(
         parameters=[MapQuerySerializer],
@@ -235,7 +259,7 @@ class StudioCourseViewSet(
         if getattr(self, "swagger_fake_view", False):  # schema generation
             return Course.objects.none()
         return (
-            Course.objects.filter(instructor=self.request.user)
+            courses_managed_by(user=self.request.user)
             .annotate(students=Count("enrollments"))
             .order_by("name", "pk")
         )

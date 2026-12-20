@@ -111,6 +111,29 @@ export class StudioService {
     return this.http.get<StudioCourseDetail>(`${this.base}/courses/${id}/`);
   }
 
+  createCourse(name: string, acceptsStudents: boolean): Observable<StudioCourse> {
+    return this.http.post<StudioCourse>(`${this.base}/courses/`, {
+      name,
+      accepts_students: acceptsStudents,
+    });
+  }
+
+  updateCourse(
+    id: number,
+    fields: { name?: string; accepts_students?: boolean },
+  ): Observable<StudioCourse> {
+    return this.http.patch<StudioCourse>(`${this.base}/courses/${id}/`, fields);
+  }
+
+  /** A new code: the previous one stops working; enrolled students stay. */
+  newJoinCode(id: number): Observable<StudioCourse> {
+    return this.http.post<StudioCourse>(`${this.base}/courses/${id}/new-code/`, {});
+  }
+
+  deleteCourse(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/courses/${id}/`);
+  }
+
   difficultyMap(
     course: number,
     routine: number,

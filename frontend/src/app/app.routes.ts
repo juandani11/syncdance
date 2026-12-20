@@ -95,7 +95,7 @@ export const routes: Routes = [
       },
       {
         path: 'cursos',
-        title: 'Mis cursos | Estudio SyncDance',
+        title: 'Administrar cursos | Estudio SyncDance',
         loadComponent: () =>
           import('./features/studio/studio-courses.page').then((m) => m.StudioCoursesPage),
       },

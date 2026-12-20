@@ -16,8 +16,7 @@ import { AuthService } from '../../core/auth/auth.service';
           >Mis rutinas</a
         >
         <a routerLink="/estudio/nueva" routerLinkActive="on">Subir rutina</a>
-        <a routerLink="/estudio/cursos" routerLinkActive="on">Mis cursos</a>
-        <a href="/admin/coaching/course/">Administrar cursos</a>
+        <a routerLink="/estudio/cursos" routerLinkActive="on">Administrar cursos</a>
         <a routerLink="/guia/instructores">Guía</a>
         @if (auth.isPlatformAdmin()) {
           <a routerLink="/panel">Panel</a>

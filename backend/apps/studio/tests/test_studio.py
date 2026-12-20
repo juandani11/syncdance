@@ -400,6 +400,73 @@ def test_the_course_list_offers_only_the_instructors_courses(school):
     ]
 
 
+@pytest.mark.django_db
+def test_an_instructor_creates_and_manages_their_own_course(school):
+    teacher = client_for(school["teacher"])
+    created = teacher.post(
+        "/api/studio/courses/",
+        {"name": "  Salsa inicial  ", "accepts_students": False},
+        format="json",
+    )
+
+    assert created.status_code == 201
+    body = created.json()
+    assert body["name"] == "Salsa inicial"
+    assert body["accepts_students"] is False
+    assert body["students"] == 0
+    assert len(body["join_code"]) == 8
+    course = Course.objects.get(pk=body["id"])
+    assert (course.instructor, course.join_code) == (school["teacher"], body["join_code"])
+
+    url = f"/api/studio/courses/{course.pk}/"
+    edited = teacher.patch(url, {"name": "Salsa nivel 1", "accepts_students": True}, "json")
+    assert (edited.status_code, edited.json()["name"]) == (200, "Salsa nivel 1")
+    assert edited.json()["accepts_students"] is True
+
+    assert teacher.post(f"{url}new-code/").status_code == 200
+    course.refresh_from_db()
+    assert course.join_code != body["join_code"]
+
+    assert teacher.delete(url).status_code == 204
+    assert not Course.objects.filter(pk=course.pk).exists()
+
+
+@pytest.mark.django_db
+def test_courses_of_other_instructors_are_out_of_reach(school):
+    teacher = client_for(school["teacher"])
+    url = f"/api/studio/courses/{school['other_course'].pk}/"
+
+    assert teacher.patch(url, {"name": "Mía"}, "json").status_code == 404
+    assert teacher.post(f"{url}new-code/").status_code == 404
+    assert teacher.delete(url).status_code == 404
+    assert Course.objects.filter(pk=school["other_course"].pk).exists()
+
+
+@pytest.mark.django_db
+def test_a_new_code_keeps_enrolled_students_and_an_admin_manages_every_course(school):
+    admin = User.objects.create_user(
+        username="jefa", email="jefa@example.com", password="x", role="ADMIN"
+    )
+    client = client_for(admin)
+
+    listed = client.get("/api/studio/courses/").json()
+    assert {course["join_code"] for course in listed} == {"ABCD2345", "WXYZ6789"}
+
+    url = f"/api/studio/courses/{school['course'].pk}/"
+    response = client.post(f"{url}new-code/")
+    assert response.status_code == 200
+    assert response.json()["students"] == 1
+    assert response.json()["join_code"] != "ABCD2345"
+
+
+@pytest.mark.django_db
+def test_a_student_cannot_manage_courses(school):
+    student = client_for(school["ana"])
+
+    assert student.post("/api/studio/courses/", {"name": "Mío"}, "json").status_code == 403
+    assert student.delete(f"/api/studio/courses/{school['course'].pk}/").status_code == 403
+
+
 def test_the_probe_reads_large_uploads_from_their_temporary_file(monkeypatch, tmp_path):
     """FFmpeg gets a real path: Django keeps big uploads in a temporary file
     (temporary_file_path is a method) and small ones in memory."""

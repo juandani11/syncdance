@@ -20,8 +20,8 @@ import { GuideFrameComponent } from './guide-frame.component';
           <a routerLink="/ingresar">Ingresar</a>: te lleva a tu estudio.
         </li>
         <li>
-          <strong>Tu curso.</strong> En «Administrar cursos», agrega un curso con su nombre. Te da
-          un código para unirse: compártelo con tus alumnos junto con la
+          <strong>Tu curso.</strong> En «Administrar cursos» del estudio, crea un curso con su
+          nombre. Te da un código para unirse: compártelo con tus alumnos junto con la
           <a routerLink="/guia/alumnos">guía para alumnos</a>.
         </li>
       </ol>
@@ -52,8 +52,8 @@ import { GuideFrameComponent } from './guide-frame.component';
           toca «Publicar». Tus alumnos la ven en «Mis cursos» de la app.
         </li>
         <li>
-          <strong>Ponle una meta (opcional).</strong> En «Administrar cursos» puedes asignarla como
-          tarea con un objetivo de estrellas y una fecha.
+          <strong>Ponle una meta (opcional).</strong> Si la asignas como tarea del curso, puedes
+          fijarle un objetivo de estrellas y una fecha.
         </li>
       </ol>
 

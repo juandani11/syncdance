@@ -13,8 +13,9 @@ administradores (`IsInstructorOrAdmin`), y cada uno ve únicamente sus rutinas.
 | `POST/DELETE /api/studio/routines/{id}/catalog/` | Proponer al catálogo SyncDance / retirar la propuesta o salir del catálogo |
 | `PUT /api/studio/routines/{id}/choreography/` | Guardar tempo y pasos: `{"bpm", "first_beat_ms", "steps": [{"name", "start_beat", "counts", "tip"}]}`; `bpm: null` los borra |
 | `GET /api/studio/routines/{id}/quality/` | Informe de calidad de la referencia (404 si no está lista) |
-| `GET /api/studio/courses/` | Sus cursos, con el número de alumnos |
-| `GET /api/studio/courses/{id}/` | El curso y sus rutinas (publicadas o asignadas), con cuántos pasos tiene cada una |
+| `GET/POST /api/studio/courses/` | Sus cursos, con el número de alumnos; `POST` crea uno con `{"name", "accepts_students"}` y código nuevo |
+| `GET/PATCH/DELETE /api/studio/courses/{id}/` | El curso y sus rutinas (publicadas o asignadas), con cuántos pasos tiene cada una; `PATCH` edita `{"name", "accepts_students"}` y `DELETE` lo borra con sus inscripciones y tareas |
+| `POST /api/studio/courses/{id}/new-code/` | Generar un código nuevo: el anterior deja de servir y los alumnos inscritos siguen |
 | `GET /api/studio/courses/{id}/map/?routine=&follow_mode=&speed=` | Mapa de dificultad de una rutina (`difficulty-map-v1`) |
 | `GET /api/studio/courses/{id}/practices/` | Las 50 prácticas más recientes del curso, con la calificación del instructor y la concordancia |
 | `PUT/DELETE /api/studio/practices/{uuid}/rating/` | Calificar de 1 a 5 (`{"rating", "comment"}`) o quitar la calificación |
