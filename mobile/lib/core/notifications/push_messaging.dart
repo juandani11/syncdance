@@ -29,6 +29,15 @@ bool pushMatchesAccount(Map<String, dynamic> data, int? accountId) {
   return userId != null && '$userId' == '$accountId';
 }
 
+/// Screen opened when a push is tapped; missing or unknown routes open the inbox.
+String pushOpenRoute(Object? route) => safeRoute(route) ?? '/notifications';
+
+/// Push ids start after the local reminder ids (1 and 2) so they never replace them.
+const pushNotificationIdOffset = 100000;
+
+int localPushNotificationId(Object? rawId, {required int fallback}) =>
+    pushNotificationIdOffset + (int.tryParse('$rawId') ?? fallback);
+
 /// Registers this phone's FCM token for the signed-in account.
 ///
 /// Failures (offline, server restart) leave the registration pending and are
@@ -331,7 +340,7 @@ class PushMessaging {
       if (message == null || !pushMatchesAccount(message.data, accountId)) {
         return null;
       }
-      return safeRoute(message.data['route']);
+      return pushOpenRoute(message.data['route']);
     } catch (_) {
       return null;
     }
@@ -395,12 +404,13 @@ class PushMessaging {
     if (notification == null) return;
     unawaited(
       LocalNotifications.instance.showMessage(
-        id:
-            int.tryParse('${message.data['notification_id']}') ??
-            message.hashCode,
+        id: localPushNotificationId(
+          message.data['notification_id'],
+          fallback: message.hashCode,
+        ),
         title: notification.title ?? 'SyncDance',
         body: notification.body ?? '',
-        route: safeRoute(message.data['route']),
+        route: pushOpenRoute(message.data['route']),
       ),
     );
   }
@@ -408,7 +418,6 @@ class PushMessaging {
   void _opened(RemoteMessage message) {
     if (!pushMatchesAccount(message.data, _session?.account?.id)) return;
     changes.value++;
-    final route = safeRoute(message.data['route']);
-    if (route != null) onOpen?.call(route);
+    onOpen?.call(pushOpenRoute(message.data['route']));
   }
 }

@@ -493,5 +493,27 @@ void main() {
       expect(pushMatchesAccount({}, 7), isFalse);
       expect(pushMatchesAccount({'user_id': '7'}, null), isFalse);
     });
+
+    test('push taps without a valid route open the inbox', () {
+      expect(pushOpenRoute('/courses'), '/courses');
+      expect(pushOpenRoute(''), '/notifications');
+      expect(pushOpenRoute('/unknown'), '/notifications');
+      expect(pushOpenRoute(null), '/notifications');
+    });
+
+    test('foreground push ids stay clear of reminder ids', () {
+      expect(
+        localPushNotificationId('1', fallback: 9),
+        pushNotificationIdOffset + 1,
+      );
+      expect(
+        localPushNotificationId('2', fallback: 9),
+        pushNotificationIdOffset + 2,
+      );
+      expect(
+        localPushNotificationId(null, fallback: 9),
+        pushNotificationIdOffset + 9,
+      );
+    });
   });
 }

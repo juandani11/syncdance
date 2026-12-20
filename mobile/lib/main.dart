@@ -117,6 +117,8 @@ class _SyncDanceAppState extends State<SyncDanceApp>
     // failed offline while the account stayed signed in.
     if (state == AppLifecycleState.resumed) {
       unawaited(PushMessaging.instance.retryPending());
+      // A background push refreshes the inbox when the person comes back.
+      PushMessaging.instance.changes.value++;
     }
   }
 
