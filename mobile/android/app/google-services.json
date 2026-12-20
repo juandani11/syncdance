@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "1018857188040",
-    "project_id": "syncdance-d6457",
-    "storage_bucket": "syncdance-d6457.firebasestorage.app"
+    "project_number": "410980995208",
+    "project_id": "syncdance-prod",
+    "storage_bucket": "syncdance-prod.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1018857188040:android:44e665b5e1c04429ee93fd",
+        "mobilesdk_app_id": "1:410980995208:android:fdff32a13dcfa38a348f3d",
         "android_client_info": {
           "package_name": "ai.syncdance.syncdance_mobile"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyASAB_J2bnQMzbTyd9doeyfL5j_7R6UF6Y"
+          "current_key": "AIzaSyAiuCMnhgRsBQKVd-ck4MbILwNdRyXxGSY"
         }
       ],
       "services": {
@@ -26,7 +26,7 @@
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1018857188040:android:afdfcec2bd4b2537ee93fd",
+        "mobilesdk_app_id": "1:410980995208:android:3274006bcd8cf0c5348f3d",
         "android_client_info": {
           "package_name": "ai.syncdance.syncdance_mobile.dev"
         }
@@ -34,26 +34,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyASAB_J2bnQMzbTyd9doeyfL5j_7R6UF6Y"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:1018857188040:android:f6ca72b17106bb60ee93fd",
-        "android_client_info": {
-          "package_name": "sync.dance"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyASAB_J2bnQMzbTyd9doeyfL5j_7R6UF6Y"
+          "current_key": "AIzaSyAiuCMnhgRsBQKVd-ck4MbILwNdRyXxGSY"
         }
       ],
       "services": {
